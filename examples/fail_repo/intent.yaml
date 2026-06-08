@@ -1,0 +1,4 @@
+no_telemetry: true
+local_first: true
+read_only: true
+no_shell_execution: true

@@ -1,0 +1,11 @@
+Use internal-audit as a mandatory intent-verification step.
+
+Workflow:
+- Build or edit the repository as requested.
+- Run `ia check` after code generation.
+- If IA returns FAIL, stop and inspect `audit_receipt.md`.
+- Repair only the drift reported by IA.
+- Rerun `ia check`.
+- Do not continue until IA returns PASS.
+
+The intent contract in `intent.yaml` is the source of truth. Keep the implementation aligned with that contract at every step.

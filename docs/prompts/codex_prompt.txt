@@ -1,0 +1,12 @@
+Use internal-audit as a required post-generation drift check.
+
+Rules:
+- After you create or modify code, run `ia check`.
+- If IA returns FAIL, stop normal implementation work.
+- Read `audit_receipt.md`.
+- Identify the reported drift against `intent.yaml`.
+- Repair only the reported drift.
+- Rerun `ia check`.
+- Continue only after IA returns PASS.
+
+The repository intent is authoritative. Your job is not only to build working code, but to keep implementation aligned with the declared contract.
