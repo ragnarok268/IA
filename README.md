@@ -4,6 +4,61 @@
 
 It does not call any cloud service, LLM, or telemetry endpoint.
 
+## Why do I need this?
+
+AI tools save time—until they quietly change something you didn't ask for.
+
+You told the AI to fix one function. It changed three others.
+
+You asked for a local-first tool. It added network calls.
+
+The code looks reasonable, but now you're asking:
+
+* Did the AI actually follow my instructions?
+* Did it stay within scope?
+* Did it add something I didn't ask for?
+* Can I trust this change?
+
+## What does it do?
+
+IA checks AI-generated code against requirements you define and highlights where the implementation drifted from those requirements.
+
+It helps verify that the generated implementation matches the requirements you defined before changes are accepted.
+
+## How does it help?
+
+IA helps answer:
+
+* Did the AI stay within scope?
+* Did it violate project constraints?
+* Did it add capabilities I did not request?
+* Did it change things unrelated to the task?
+* Is this change ready for review?
+
+## Humans and AI
+
+IA produces findings that can be reviewed by both humans and AI systems.
+
+It helps:
+
+* Developers review AI-generated changes.
+* Teams verify project constraints.
+* Reviewers understand where implementation drift occurred.
+* AI assistants evaluate previous AI-generated work.
+* Future workflows build on verifiable evidence instead of assumptions.
+
+## What it does not do
+
+IA does not:
+
+* guarantee correctness
+* replace testing
+* automatically fix code
+* replace human judgment
+* magically understand unlimited natural-language intent
+
+It verifies implementation against declared requirements and produces evidence that can be reviewed.
+
 ## 5-Minute Quick Start
 
 Source checkout:
@@ -200,6 +255,14 @@ no_shell_execution: true
 ```
 
 The parser is intentionally small for v0.1. It supports only flat boolean lines like `key: true` or `key: false`, ignores blank lines and `#` comments, and rejects nested YAML.
+
+## Evidence
+
+Retain existing evidence sections and examples.
+
+If receipts, reports, scans, tests, or verification artifacts already exist, keep them visible.
+
+Evidence should support claims rather than replace them.
 
 ## Verified Smoke Test
 
