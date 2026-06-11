@@ -213,6 +213,11 @@ Auto-setup prototype:
 - It is not current v0.1 default behavior.
 - It requires Codex or another cooperating agent to follow `AGENTS.md` or equivalent startup instructions.
 
+## Using IA with AI coding agents
+
+- [AGENTS.md](AGENTS.md)
+- [AI usage guidance](docs/AI_USAGE.md)
+
 ## Architecture
 
 ```text

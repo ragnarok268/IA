@@ -1,4 +1,5 @@
 .tmp_pytest/
+.tmp/
 .smoke_run/
 .pytest_run/
 .pytest_tmp/
