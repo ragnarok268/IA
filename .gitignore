@@ -1,5 +1,12 @@
 .tmp_pytest/
 .tmp/
+.test_runs/
+.canary_tmp/
+canarypytest*/
+.smoke_cases/
+buildwork/
+build/
+dist/
 .smoke_run/
 .pytest_run/
 .pytest_tmp/

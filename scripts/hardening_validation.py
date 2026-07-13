@@ -14,8 +14,8 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
-from ia.cli import DEFAULT_INTENT, default_intent_text  # noqa: E402
-from ia.receipt import build_markdown_receipt, write_receipts  # noqa: E402
+from ia.cli import DEFAULT_INTENT  # noqa: E402
+from ia.receipt import write_receipts  # noqa: E402
 from ia.rules import Status  # noqa: E402
 from ia.scanner import AuditResult, verify_repository  # noqa: E402
 
@@ -155,7 +155,7 @@ def run_workflow_stress() -> dict[str, object]:
         run_cli(repo, "scaffold", expect_codes={0})
         apply_files(repo, loop["initial_files"])
 
-        first_check = run_cli(repo, "check", expect_codes={0, 1, 2})
+        run_cli(repo, "check", expect_codes={0, 1, 2})
         first_decision = extract_decision(repo)
         if first_decision == "FAIL":
             initial_failures += 1

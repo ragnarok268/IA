@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Local-first CLI for verifying whether a repo matches an intent contract."
 readme = "README.md"
 requires-python = ">=3.11"
-authors = [{ name = "OpenAI Codex" }]
-license = { text = "MIT" }
+authors = [{ name = "Brandon Caylor" }]
+license = "MIT"
 dependencies = []
 
 [project.scripts]
@@ -23,3 +23,17 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.mypy]
+exclude = [
+  "^demo/",
+  "^examples/",
+  "^tests/fixtures/",
+  "^scripts/",
+  "^\\.test_runs/",
+  "^\\.smoke_run/",
+  "^\\.smoke_cases/",
+  "^\\.tmp/",
+  "^\\.pytest_.*",
+  "^canarypytest.*",
+]

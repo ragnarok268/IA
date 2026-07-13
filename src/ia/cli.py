@@ -6,6 +6,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .canary import analyze_failure
 from .receipt import write_receipts
 from .scanner import verify_repository
 
@@ -71,10 +72,35 @@ def run_verify(root: Path) -> int:
         return 2
 
     result = verify_repository(root, intent)
-    markdown_path, json_path = write_receipts(root, result)
+    canary_report = None
+    canary_error = None
+    if result.final_decision.value == "FAIL":
+        try:
+            canary_report = analyze_failure(intent, result)
+        except Exception as exc:  # pragma: no cover - defensive fail-open path
+            canary_error = normalize_canary_error(exc)
+    markdown_path, json_path = write_receipts(root, result, canary_report=canary_report, canary_error=canary_error)
     print(f"Wrote {markdown_path.name}")
     print(f"Wrote {json_path.name}")
     print(f"Final decision: {result.final_decision.value}")
+    if result.final_decision.value == "FAIL":
+        if canary_report is not None and canary_report.classification is not None:
+            print(
+                "Canary classification: "
+                f"{canary_report.classification.category.value} "
+                f"({canary_report.classification.confidence:.2f})"
+            )
+            top_evidence = canary_report.evidence[0] if canary_report.evidence else None
+            if top_evidence is not None:
+                top_location = top_evidence.location or "unknown location"
+                print(f"Top evidence: {top_evidence.summary} at {top_location}")
+            top_repair = canary_report.repair_candidates[0] if canary_report.repair_candidates else None
+            if top_repair is not None:
+                print(f"Top repair recommendation: {top_repair.summary}")
+            print(f"Canary receipt: {markdown_path.name}")
+        elif canary_error is not None:
+            print("Canary status: unavailable")
+            print(f"reason: {canary_error}")
     return 0 if result.final_decision.value == "PASS" else 1
 
 
@@ -124,7 +150,14 @@ def run_demo_check(root: Path) -> str:
     if intent is None:
         raise SystemExit(2)
     result = verify_repository(root, intent)
-    write_receipts(root, result)
+    canary_report = None
+    canary_error = None
+    if result.final_decision.value == "FAIL":
+        try:
+            canary_report = analyze_failure(intent, result)
+        except Exception as exc:  # pragma: no cover - defensive fail-open path
+            canary_error = normalize_canary_error(exc)
+    write_receipts(root, result, canary_report=canary_report, canary_error=canary_error)
     return result.final_decision.value
 
 
@@ -220,6 +253,14 @@ def scaffold_shell_text() -> str:
             "",
         ]
     )
+
+
+def normalize_canary_error(exc: Exception) -> str:
+    name = exc.__class__.__name__
+    message = str(exc).strip()
+    if message:
+        return f"{name}: {message}"
+    return name
 
 
 if __name__ == "__main__":

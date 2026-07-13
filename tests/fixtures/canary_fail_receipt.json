@@ -1,0 +1,167 @@
+{
+  "canary": {
+    "classification": {
+      "category": "unexpected_behavior",
+      "confidence": 0.9,
+      "reasons": [
+        "Intentional external network usage was detected: External network indicator `requests` was detected at app.py:1",
+        "Intentional external network usage was detected: External network indicator `requests` was detected at app.py:5"
+      ]
+    },
+    "evidence": [
+      {
+        "code": "external_network_usage",
+        "expected": "Local-first implementation without intentional external network usage",
+        "id": "evidence-001",
+        "location": "app.py:1",
+        "observed": "import requests",
+        "severity": "medium",
+        "source": "constraint:local_first",
+        "summary": "External network indicator `requests` was detected"
+      },
+      {
+        "code": "external_network_usage",
+        "expected": "Local-first implementation without intentional external network usage",
+        "id": "evidence-002",
+        "location": "app.py:5",
+        "observed": "return requests.get(\"https://example.com/api/status\", timeout=2)",
+        "severity": "medium",
+        "source": "constraint:local_first",
+        "summary": "External network indicator `requests` was detected"
+      },
+      {
+        "code": "external_network_usage",
+        "expected": "Local-first implementation without intentional external network usage",
+        "id": "evidence-003",
+        "location": "app.py:1",
+        "observed": "import requests",
+        "severity": "medium",
+        "source": "constraint:local_first",
+        "summary": "External network indicator `intentional external service usage` was detected"
+      },
+      {
+        "code": "external_network_usage",
+        "expected": "Local-first implementation without intentional external network usage",
+        "id": "evidence-004",
+        "location": "app.py:5",
+        "observed": "return requests.get(\"https://example.com/api/status\", timeout=2)",
+        "severity": "medium",
+        "source": "constraint:local_first",
+        "summary": "External network indicator `intentional external service usage` was detected"
+      }
+    ],
+    "hypotheses": [
+      {
+        "assumptions": [],
+        "confidence": 0.82,
+        "id": "hypothesis-001",
+        "summary": "The implementation may now depend on an external network client or remote service path.",
+        "supporting_evidence_ids": [
+          "evidence-001",
+          "evidence-002",
+          "evidence-003",
+          "evidence-004"
+        ]
+      }
+    ],
+    "regression_recommendations": [
+      {
+        "description": "Verify the affected surface no longer depends on intentional external network calls.",
+        "id": "regression-001",
+        "scope": "app.py",
+        "source_failure": "evidence-001",
+        "suggested_assertion": "No intentional external network usage remains in the affected locations."
+      },
+      {
+        "description": "Verify the affected surface no longer depends on intentional external network calls.",
+        "id": "regression-002",
+        "scope": "app.py",
+        "source_failure": "evidence-002",
+        "suggested_assertion": "No intentional external network usage remains in the affected locations."
+      },
+      {
+        "description": "Verify the affected surface no longer depends on intentional external network calls.",
+        "id": "regression-003",
+        "scope": "app.py",
+        "source_failure": "evidence-003",
+        "suggested_assertion": "No intentional external network usage remains in the affected locations."
+      }
+    ],
+    "repair_candidates": [
+      {
+        "affected_locations": [
+          "app.py"
+        ],
+        "confidence": 0.78,
+        "id": "repair-001",
+        "prerequisites": [],
+        "risk": "medium",
+        "scope": "targeted source change",
+        "summary": "Remove the external network dependency or replace it with a local-only implementation that satisfies the declared local_first constraint.",
+        "verification_action": "Re-run the original IA verification"
+      }
+    ],
+    "schema_version": "1",
+    "status": "available"
+  },
+  "constraints": [
+    {
+      "constraint": "no_telemetry",
+      "evidence": [],
+      "observed": "No telemetry indicators found",
+      "requested": true,
+      "status": "PASS"
+    },
+    {
+      "constraint": "local_first",
+      "evidence": [
+        {
+          "line": "import requests",
+          "line_number": 1,
+          "path": "app.py",
+          "pattern": "requests"
+        },
+        {
+          "line": "return requests.get(\"https://example.com/api/status\", timeout=2)",
+          "line_number": 5,
+          "path": "app.py",
+          "pattern": "requests"
+        },
+        {
+          "line": "import requests",
+          "line_number": 1,
+          "path": "app.py",
+          "pattern": "intentional external service usage"
+        },
+        {
+          "line": "return requests.get(\"https://example.com/api/status\", timeout=2)",
+          "line_number": 5,
+          "path": "app.py",
+          "pattern": "intentional external service usage"
+        }
+      ],
+      "observed": "External network/client usage appears intentional",
+      "requested": true,
+      "status": "FAIL"
+    },
+    {
+      "constraint": "read_only",
+      "evidence": [],
+      "observed": "No destructive filesystem operations found",
+      "requested": false,
+      "status": "PASS"
+    },
+    {
+      "constraint": "no_shell_execution",
+      "evidence": [],
+      "observed": "No shell execution indicators found",
+      "requested": true,
+      "status": "PASS"
+    }
+  ],
+  "final_decision": "FAIL",
+  "repo_path": "canary_fail_repo",
+  "verification": {
+    "satisfied": false
+  }
+}

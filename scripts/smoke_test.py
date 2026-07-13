@@ -13,13 +13,14 @@ SRC_ROOT = PROJECT_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from ia.canary import analyze_failure  # noqa: E402
 from ia.cli import DEFAULT_INTENT, parse_intent_text  # noqa: E402
-from ia.receipt import build_markdown_receipt, write_receipts  # noqa: E402
+from ia.receipt import build_json_receipt, build_markdown_receipt, write_receipts  # noqa: E402
 from ia.rules import Status  # noqa: E402
 from ia.scanner import verify_repository  # noqa: E402
 
 
-SMOKE_ROOT = PROJECT_ROOT / ".smoke_run"
+SMOKE_ROOT = PROJECT_ROOT / ".smoke_cases"
 
 
 def main() -> int:
@@ -37,6 +38,8 @@ def main() -> int:
         ("scaffold_creates_files", check_scaffold_creates_files),
         ("check_exit_codes", check_check_exit_codes),
         ("demo_command", check_demo_command),
+        ("canary_fail_receipt", check_canary_fail_receipt),
+        ("canary_deterministic_output", check_canary_deterministic_output),
     ]
 
     passed = 0
@@ -193,6 +196,50 @@ def check_demo_command() -> None:
     assert result.returncode == 0, result.stdout + result.stderr
     assert "drifted app: FAIL" in result.stdout, result.stdout
     assert "fixed app: PASS" in result.stdout, result.stdout
+
+
+def check_canary_fail_receipt() -> None:
+    repo = make_repo(
+        "canary_fail_receipt",
+        {
+            "app.py": (
+                "import requests\n"
+                "def fetch_remote():\n"
+                "    return requests.get('https://example.com/api', timeout=2)\n"
+            )
+        },
+    )
+    result = verify_repository(repo, DEFAULT_INTENT)
+    report = analyze_failure(DEFAULT_INTENT, result)
+    assert report is not None, "Canary report was not produced"
+
+    markdown_path, json_path = write_receipts(repo, result, canary_report=report)
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+
+    assert payload["canary"]["classification"]["category"] == "unexpected_behavior", payload
+    assert "## Canary" in markdown_path.read_text(encoding="utf-8"), markdown_path.read_text(encoding="utf-8")
+
+
+def check_canary_deterministic_output() -> None:
+    repo = make_repo(
+        "canary_deterministic_output",
+        {
+            "runner.py": (
+                "import subprocess\n"
+                "def run_it():\n"
+                "    return subprocess.run(['echo', 'hi'])\n"
+            )
+        },
+    )
+    result_one = verify_repository(repo, DEFAULT_INTENT)
+    report_one = analyze_failure(DEFAULT_INTENT, result_one)
+    payload_one = build_json_receipt(result_one, canary_report=report_one)
+
+    result_two = verify_repository(repo, DEFAULT_INTENT)
+    report_two = analyze_failure(DEFAULT_INTENT, result_two)
+    payload_two = build_json_receipt(result_two, canary_report=report_two)
+
+    assert payload_one == payload_two, "Canary output changed across identical runs"
 
 
 def make_repo(name: str, files: dict[str, str]) -> Path:

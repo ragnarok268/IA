@@ -25,6 +25,8 @@ IA checks AI-generated code against requirements you define and highlights where
 
 It helps verify that the generated implementation matches the requirements you defined before changes are accepted.
 
+IA verifies whether implementation matches declared intent. When verification fails, Canary emits a deterministic diagnostic report containing evidence, failure classification, bounded hypotheses, repair recommendations, and regression guidance.
+
 ## How does it help?
 
 IA helps answer:
@@ -217,6 +219,10 @@ Auto-setup prototype:
 
 - [AGENTS.md](AGENTS.md)
 - [AI usage guidance](docs/AI_USAGE.md)
+
+## Canary diagnostics
+
+- [Canary documentation](docs/CANARY.md)
 
 ## Architecture
 

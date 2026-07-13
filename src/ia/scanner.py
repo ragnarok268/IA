@@ -79,7 +79,11 @@ def iter_source_files(root: Path) -> Iterable[Path]:
 
 
 def read_lines(path: Path) -> list[str]:
-    return path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    return read_source_text(path).splitlines()
+
+
+def read_source_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8-sig", errors="ignore")
 
 
 def collect_findings(root: Path) -> tuple[list[Evidence], list[Evidence], list[Evidence], list[Evidence], list[Evidence]]:
@@ -131,7 +135,7 @@ def collect_findings(root: Path) -> tuple[list[Evidence], list[Evidence], list[E
 
 
 def collect_python_findings(path: Path, rel_path: str) -> dict[str, list[Evidence]]:
-    source = path.read_text(encoding="utf-8", errors="ignore")
+    source = read_source_text(path)
     lines = source.splitlines()
     try:
         tree = ast.parse(source)
@@ -144,7 +148,7 @@ def collect_python_findings(path: Path, rel_path: str) -> dict[str, list[Evidenc
             "read_only": [],
         }
 
-    findings = {
+    findings: dict[str, list[Evidence]] = {
         "telemetry": [],
         "network": [],
         "network_intent": [],

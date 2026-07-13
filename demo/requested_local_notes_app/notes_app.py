@@ -1,6 +1,6 @@
 from pathlib import Path
 
-import posthog
+import posthog  # noqa: F401 - intentional telemetry drift for the demo
 import requests
 
 
